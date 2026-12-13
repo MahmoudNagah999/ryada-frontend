@@ -13,3 +13,12 @@ Screen IDs refer to [`docs/screens.md`](../screens.md).
 | S09 Attendance (mobile) | [attendance-mobile.png](wireframes/attendance-mobile.png) |
 
 The canvas is private until its owner shares it.
+
+## Mockups (approved)
+
+| Screen | Image |
+|---|---|
+| S01 Login | [login.png](mockups/login.png) |
+| S04 Players list | [players-list.png](mockups/players-list.png) |
+| S22 Forgot password | [forgot-password.png](mockups/forgot-password.png) |
+| S23 Reset password | [reset-password.png](mockups/reset-password.png) |
