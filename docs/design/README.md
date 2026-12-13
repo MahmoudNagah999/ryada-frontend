@@ -22,3 +22,9 @@ The canvas is private until its owner shares it.
 | S04 Players list | [players-list.png](mockups/players-list.png) |
 | S22 Forgot password | [forgot-password.png](mockups/forgot-password.png) |
 | S23 Reset password | [reset-password.png](mockups/reset-password.png) |
+| S05 Add player | [player-form.png](mockups/player-form.png) |
+| S09 Attendance sheet | [attendance.png](mockups/attendance.png) |
+
+## Prototype
+
+[Click through it](https://claude.ai/artifact/7wbCd1XcaP8Ka5rNaFUnqy#play-LoginHiFi): Login, Karate players, Add player, saved list, Karate attendance.
