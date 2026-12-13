@@ -25,6 +25,8 @@ A Referee has no v1.0 task, so they see an empty home with sign out.
 | ID | Screen | Route | Who (permission) | API | MVP |
 |---|---|---|---|---|---|
 | S01 | Login | `/login` | Public | `POST /auth/login`, `GET /auth/me` | ✅ |
+| S22 | Forgot password | `/forgot-password` | Public | `POST /auth/forgot-password` (A8) | ✅ |
+| S23 | Reset password | `/reset-password?token=&email=` | Public | `POST /auth/reset-password` (A8) | ✅ |
 | S02 | Register club | `/register` | Public | `POST /auth/register-club` | |
 | S03 | Accept invitation | `/invitations/accept?token=` | Public | `POST /auth/accept-invitation`, A9 | |
 | S04 | Players list | `/players` | `players.view`: Owner, Staff, Coach | `GET /players` (A2), `GET /club/sports` | ✅ |
@@ -92,5 +94,5 @@ Verify each against the current Resources before opening a backend issue. Keep c
 | A5 | Attendance sheet returns each player's subscription status | S09 | ✅ |
 | A6 | New subscription accepts an optional payment | S07 | |
 | A7 | New `GET /players/{player}/attendance` (history) | S06 | |
-| A8 | New forgot / reset password endpoints and screens | S01 | |
+| A8 | New forgot / reset password endpoints | S22, S23 | ✅ |
 | A9 | New invitation preview by token (club name, email, role) | S03 | |

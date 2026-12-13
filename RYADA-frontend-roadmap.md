@@ -27,8 +27,8 @@ Build the club dashboard for RYADA as a **React web app** that consumes `/api/v1
 
 ## UX first (decided 2026-12-13)
 - The UI is designed from the user's task, not from the existing API. Good UI and UX come first; the backend can change to fit.
-- `docs/screens.md` is the reference for screens (IDs S01-S21), routes, permissions, UX rules and flows. Every issue points to a screen ID. If this roadmap disagrees with it, `screens.md` wins.
-- **MVP screens:** S01, S04, S05, S08, S09, S10, S11, S12, S13, S20.
+- `docs/screens.md` is the reference for screens (IDs S01-S23), routes, permissions, UX rules and flows. Every issue points to a screen ID. If this roadmap disagrees with it, `screens.md` wins.
+- **MVP screens:** S01, S04, S05, S08, S09, S10, S11, S12, S13, S20, S22, S23.
 - **Execution order:** FM0, FM1, FM2, FM3, FM5, FM7, then FM4, FM6, FM8, FM9 (the MVP flow ends at attendance).
 - Nav: Players, Attendance, Training groups, Subscriptions, Settings. Notifications are a bell. Coach lands on `/attendance`, Owner and Staff on `/players`.
 - Attendance is mobile first.
@@ -69,7 +69,7 @@ Build the club dashboard for RYADA as a **React web app** that consumes `/api/v1
 | A5 | Attendance sheet returns each player's subscription status | #70 | yes |
 | A6 | New subscription accepts an optional payment | #60 | no |
 | A7 | `GET /players/{player}/attendance` | #55 | no |
-| A8 | Forgot / reset password | N1 | no |
+| A8 | Forgot / reset password | N1 | yes |
 | A9 | Invitation preview by token | #28 | no |
 
 Check each against the current API Resources before opening its issue. Keep changes additive (the mobile client uses the same API). `screens.md` also has these IDs.
@@ -185,7 +185,7 @@ Check each against the current API Resources before opening its issue. Keep chan
 - **#26 feat: subscription status screen** - `403 club.suspended` and `402 subscription.expired`.
 - **#27 feat: register-club page.**
 - **#28 feat: accept-invitation page** (S03; club preview needs A9).
-- **N1 feat: forgot / reset password** (not MVP, needs A8).
+- **N1 feat: forgot / reset password** (MVP; S22, S23, needs A8).
 
 ## FM3 App Shell & UI Kit (outline)
 - **#29 feat: i18n setup** (i18next, `en` and `ar` files).
