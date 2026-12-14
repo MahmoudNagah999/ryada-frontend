@@ -19,6 +19,35 @@ export default defineConfig([
     languageOptions: {
       globals: globals.browser,
     },
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@/features/*/*'],
+              message: 'Import a feature through its index.ts: @/features/<feature>.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/{components,hooks,lib,i18n}/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@/features/**', '@/routes/**', '@/app/**'],
+              message: 'Shared code must not import from features, routes or app.',
+            },
+          ],
+        },
+      ],
+    },
   },
   prettier,
 ])
