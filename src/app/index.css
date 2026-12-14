@@ -1,0 +1,37 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+
+  --color-primary: #0b5d4b;
+  --color-primary-foreground: #ffffff;
+  --color-sidebar: #0f2a24;
+  --color-sidebar-foreground: #ffffff;
+  --color-accent: #f59e0b;
+  --color-accent-foreground: #12211c;
+  --color-background: #f5f7f6;
+  --color-card: #ffffff;
+  --color-foreground: #12211c;
+  --color-muted-foreground: #5b6b66;
+  --color-border: #e1e8e5;
+  --color-input: #7a8a85;
+  --color-destructive: #b91c1c;
+  --color-destructive-foreground: #ffffff;
+
+  --color-success: #dcfce7;
+  --color-success-foreground: #166534;
+  --color-danger: #fee2e2;
+  --color-danger-foreground: #991b1b;
+  --color-warning: #fef3c7;
+  --color-warning-foreground: #92400e;
+  --color-neutral: #f1f5f9;
+  --color-neutral-foreground: #475569;
+
+  --radius-lg: 0.5rem;
+}
+
+@layer base {
+  body {
+    @apply bg-background font-sans text-foreground;
+  }
+}
