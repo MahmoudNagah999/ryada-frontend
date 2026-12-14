@@ -235,11 +235,14 @@ Check each against the current API Resources before opening its issue. Keep chan
 
 ---
 
-## Current status
-- **#1 done:** `docs/screens.md` merged (PR #17).
-- Labels, milestones and the FM0 + FM1 issues (#1 to #16) exist.
-- **Next: #2 ADR-001 frontend stack.** The stack table above is confirmed to match.
-- Issue numbers from #17 on are planned order only: GitHub shares numbers between issues and PRs. N1 to N3 are new issues without a number yet.
+## Current status (2026-12-14)
+- **FM0 done** (#1-#6): `docs/screens.md`, ADR-001, wireframes, style guide, mockups, sport-first prototype. Forgot password is in the MVP.
+- **#7 done:** Vite app converted to TypeScript ~6.0, demo removed.
+- **#8 done:** `strict`, `@/*` alias (`tsconfig.json` + `vite.config.ts`), `npm run typecheck`, `src/app/App.tsx`.
+- **Next: #9.**
+- ESLint still targets `.js` / `.jsx` only; fix it in the linting issue.
+- Commands are for **PowerShell**. Give copy-paste blocks and test them before sending.
+- Issue numbers after #16 are planned order only (shared with PRs). N1-N3 have no number yet.
 
 ## First message to send in the new chat
-"Continue RYADA frontend from the roadmap (start #2 ADR-001)."
+"Continue RYADA frontend: start #9. Here is the issue description: ..."
