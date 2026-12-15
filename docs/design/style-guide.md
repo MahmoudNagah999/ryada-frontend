@@ -10,8 +10,8 @@ Design tokens for the RYADA dashboard. Components use token names, never raw hex
 | `primary-foreground` | `#FFFFFF` | Text on primary |
 | `sidebar` | `#0F2A24` | Navigation background |
 | `sidebar-foreground` | `#FFFFFF` | Text on sidebar |
-| `accent` | `#F59E0B` | Highlights and badges, sparingly |
-| `accent-foreground` | `#12211C` | Text on accent (never white) |
+| `highlight` | `#F59E0B` | Highlights and badges, sparingly |
+| `highlight-foreground` | `#12211C` | Text on highlight (never white) |
 | `background` | `#F5F7F6` | Page |
 | `card` | `#FFFFFF` | Cards, tables, dialogs |
 | `foreground` | `#12211C` | Main text |
@@ -59,11 +59,21 @@ Text needs 4.5:1; input edges need 3:1.
 | `muted-foreground` on `background` / `card` | 5.22 / 5.62 |
 | White on `primary` | 7.83 |
 | White on `sidebar` | 15.25 |
-| `accent-foreground` on `accent` | 7.76 |
-| White on `accent` | 2.15 (fails, do not use) |
+| `highlight-foreground` on `highlight` | 7.76 |
+| White on `highlight` | 2.15 (fails, do not use) |
 | `input` on `card` / `background` | 3.62 / 3.36 |
 | `success` pair | 6.49 |
 | `danger` pair | 6.80 |
 | `warning` pair | 6.37 |
 | `neutral` pair | 6.92 |
 | White on `destructive` | 6.47 |
+
+## shadcn tokens
+
+shadcn components expect these names, so they are part of the theme. They are not in the original palette.
+
+| Token | Hex | Use |
+|---|---|---|
+| `secondary` | `#E6EFEC` | Secondary buttons |
+| `muted` | `#EEF2F0` | Quiet backgrounds |
+| `accent` | `#E6EFEC` | Hover and selected background (not the brand orange, see `highlight`) |

@@ -34,6 +34,13 @@ export default defineConfig([
     },
   },
   {
+    // shadcn generated files export components and helpers together (e.g. buttonVariants).
+    files: ['src/components/ui/**/*.{ts,tsx}'],
+    rules: {
+      'react-refresh/only-export-components': 'off',
+    },
+  },
+  {
     files: ['src/{components,hooks,lib,i18n}/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': [
