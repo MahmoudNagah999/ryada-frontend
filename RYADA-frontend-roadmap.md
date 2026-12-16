@@ -10,10 +10,11 @@
 - Work **step by step**: one step, wait until I confirm it works, then the next.
 - **Explain every concept before the code** (what it is, why we use it, and a Laravel analogy when it helps). I want to understand, not just copy.
 - Give **complete, copy-pasteable code blocks**.
-- Environment: **Windows + PowerShell**, Node LTS, `npm`. Adapt any bash commands. `gh` CLI is installed and logged in.
-- PR flow: `git add .` + commit + push, write the PR description to `pr-body.md`, then `gh pr create --title "..." --body-file pr-body.md --label ...`, then `Remove-Item pr-body.md`. Always give me the PR description.
+- Environment: **Windows**, Node 26 (`.nvmrc`), `npm`. My terminal is sometimes **PowerShell** and sometimes **Git Bash (UCRT64)**: give commands that work in both (`git`, `npm`, `gh`, `cp`, `rm`); create files from the editor (never `>` or PowerShell here-strings). `gh` CLI is installed and logged in.
+- PR flow: `git add .` + commit + push, write the PR description to `pr-body.md` (`notepad pr-body.md`), then `gh pr create --title "..." --body-file pr-body.md --label ...`, then `rm pr-body.md`. Always give me the PR description. `main` is protected (see FM1 conventions): the three CI checks must be green, so merge with `gh pr merge --auto --merge --delete-branch` (never `--admin`).
 - **Naming:** issue number in the branch and PR title. Branch: `<type>/<issue>-<slug>` (e.g. `chore/7-init-vite`, created with `gh issue develop 7 --name chore/7-init-vite --checkout`). Commit / PR title: `chore(setup): init Vite + React + TypeScript (#7)`. Keep `Closes #N` in the PR body.
-- Before `git add .`, run `git status --short` and check for unrelated files.
+- Before `git add .`, run `git status --short` and check for unrelated files. If many files show as modified, run `git diff --stat`: it may be only line endings (see Technical notes).
+- Claude cannot run the shadcn CLI or GitHub Actions from its sandbox (network). For those it gives the commands and adapts to the output I paste.
 
 ## Learning rules (what makes this plan different from the backend one)
 - **Small issues:** one issue = one idea, about 1 to 2 sessions. If an issue grows, split it.
@@ -33,7 +34,7 @@ Build the club dashboard for RYADA as a **React web app** that consumes `/api/v1
 - **Sport-first navigation:** the sidebar lists the sports, each with Players, Attendance, Training groups, Subscriptions; then All players and Settings. Routes start with `/sports/:sportId`. Coach lands on attendance, Owner and Staff on players.
 - Attendance is mobile first.
 
-## Decisions (proposed, confirmed in issue #2 as ADR-001)
+## Decisions (ADR-001 stack, ADR-002 structure)
 | Area | Choice | Why |
 |---|---|---|
 | Build tool | Vite + React + TypeScript | SPA behind login: no SEO, no SSR needed |
@@ -47,6 +48,7 @@ Build the club dashboard for RYADA as a **React web app** that consumes `/api/v1
 | Structure | feature-based folders (`src/features/<feature>`) | mirrors backend domains |
 - Next.js is **not** used (see ADR-001). It may come in v2.0 for a public results page.
 - Token storage: `localStorage` to start, with the XSS risk written in the ADR.
+- Versions in use: React 19, Vite 8, TypeScript ~6.0, Tailwind CSS 4, Vitest 5, ESLint 10, Node 26.
 
 ## Backend contract the frontend depends on
 - Base: `/api/v1`. Success = `{ "data": ..., "meta": ... }`. Errors = `{ "code", "message" }` (422 adds `errors`). **Branch on `code`, never on `message`.**
@@ -72,6 +74,7 @@ Build the club dashboard for RYADA as a **React web app** that consumes `/api/v1
 | A8 | Forgot / reset password | N1 | yes |
 | A10 | Subscription lists filter by `sport_id` | #61 | no |
 | A9 | Invitation preview by token | #28 | no |
+| CORS | Only configured origins may read API responses; `Retry-After` exposed | #13 | done (backend issue #106, PR #107) |
 
 Check each against the current API Resources before opening its issue. Keep changes additive (the mobile client uses the same API). `screens.md` also has these IDs.
 
@@ -82,94 +85,34 @@ Check each against the current API Resources before opening its issue. Keep chan
 ## GitHub setup
 - Labels: `type:feature` `type:chore` `type:test` `type:docs` `type:design` `area:setup` `area:api-client` `area:auth` `area:ui` `area:i18n` `priority:high`
 - Milestones: `FM0 Design` `FM1 Setup` `FM2 API Client & Auth` `FM3 App Shell & UI Kit` `FM4 Club & Staff` `FM5 Sports & Players` `FM6 Memberships & Payments` `FM7 Training & Attendance` `FM8 Dashboard & Notifications` `FM9 Quality & Release`
-- Branch ruleset `Protect main` (PR required, checks pass, up-to-date branch, no force push) is added in #15.
+- Branch ruleset `Protect main` (id 29682998) is active since #15: PR required (0 approvals), checks `Lint & Typecheck`, `Vitest` and `Build` required, branch up to date, no force push, no deletion, no bypass.
 - Issue numbers below are the planned order; GitHub assigns the real ones.
 
 ---
 
-## FM0 Design (detailed)
+## FM0 Design - DONE (#1 to #6)
+- [x] `docs/screens.md` (S01-S24, routes, permissions, UX rules, flows), ADR-001 (stack), wireframes in `docs/design/wireframes/`, `docs/design/style-guide.md`, colored mockups, sport-first clickable prototype.
 
-**#1 docs: screens inventory and user flows** (`type:docs`)
-- Goal: one list of every v1.0 screen and how the user moves between them.
-- I'll learn: thinking in screens and flows before components.
-- Tasks: [ ] `docs/screens.md` with each screen, its route, who can see it (role / permission) and the API endpoints it uses. [ ] Mark the MVP screens. [ ] A Mermaid flow diagram (login, players, add player, attendance).
-- Done when: every later issue can point to a row in this file.
+## FM1 Setup - DONE (#7 to #16)
+- [x] **#7** Vite + React + TypeScript. **#8** `strict`, `@/*` alias, `npm run typecheck`.
+- [x] **#9** ESLint (typescript-eslint, react-hooks, react-refresh) and Prettier; scripts `lint`, `format`, `format:check`, `check`.
+- [x] **#10** feature-based folders, ADR-002, ESLint import boundaries.
+- [x] **#11** Tailwind CSS 4 with the design tokens, IBM Plex fonts.
+- [x] **#12** shadcn/ui (Button, Input, Label).
+- [x] **#13** `VITE_API_URL` + fail-fast `env.ts`; backend CORS (RYADA issue #106, PR #107, merged).
+- [x] **#14** Vitest + Testing Library; `npm test` is part of `check`.
+- [x] **#15** GitHub Actions + ruleset `Protect main` (proven: a PR with a red check cannot be merged).
+- [x] **#16** README (PR opened with auto-merge: confirm it is merged before FM2).
 
-**#2 docs: ADR-001 frontend stack** (`type:docs`)
-- Goal: write down the stack decisions above with the reasons.
-- I'll learn: why SPA vs Next.js, why TanStack Query instead of putting API data in global state.
-- Tasks: [ ] `docs/adr/001-frontend-stack.md` (context, decision, alternatives, consequences). [ ] Include the token storage risk.
-- Done when: the ADR is merged and the table above matches it.
-
-**#3 design: save the wireframes in the repo** (`type:design`)
-- Goal: keep the wireframes with the code.
-- Tasks: [ ] Export Login, Players list, Player form and Attendance to `docs/design/wireframes/` (PNG). [ ] Update to match `screens.md`: **Excused** status, sports and group in the Player form, new nav, mobile Attendance. [ ] Link the canvas in `docs/design/README.md`.
-- Done when: the images are in the repo and Attendance shows three statuses.
-
-**#4 design: design tokens and style guide** (`type:design`, `area:ui`)
-- Goal: one agreed palette, typography and spacing.
-- I'll learn: what a design token is and how it becomes a Tailwind theme value.
-- Tasks: [ ] Approve or change the palette. [ ] Pick fonts (one Latin, one Arabic-friendly). [ ] Spacing, radius, status colors (active / expired / none). [ ] Check text contrast. [ ] `docs/design/style-guide.md`.
-- Done when: the token list is final and ready to copy into Tailwind (#11).
-
-**#5 design: colored mockups for Login and Players list** (`type:design`)
-- Tasks: [ ] Login in color. [ ] Review the Players list sample with the final tokens.
-- Done when: both are approved.
-
-**#6 design: clickable prototype of the MVP flow** (`type:design`)
-- Goal: a colored, clickable flow: Login, Players list, Add player (with sport and group), Attendance.
-- Done when: I can click through it and the flow feels right.
-
-## FM1 Setup (detailed)
-
-**#7 chore: init Vite + React + TypeScript** (`type:chore`, `area:setup`)
-- Goal: a running empty app.
-- I'll learn: what Vite does, the files it generates (`index.html`, `main.tsx`, `App.tsx`), `npm run dev`.
-- Tasks: [ ] Create the project inside the repo root. [ ] Remove demo code. [ ] Show a simple "RYADA" page.
-- Done when: `npm run dev` and `npm run build` both work.
-
-**#8 chore: strict TypeScript and path alias** (`type:chore`, `area:setup`)
-- I'll learn: `tsconfig` options (`strict`), the `@/` import alias.
-- Tasks: [ ] `strict` on. [ ] `@/*` alias in `tsconfig` and `vite.config.ts`. [ ] `npm run typecheck` script.
-- Done when: an import like `@/app/App` resolves in the editor and in the build.
-
-**#9 chore: ESLint and Prettier** (`type:chore`, `area:setup`)
-- I'll learn: the rules of hooks, why a linter matters in React.
-- Tasks: [ ] ESLint with `react-hooks` rules. [ ] Prettier config. [ ] Scripts `lint`, `format`, `check` (lint + typecheck + test later).
-- Done when: `npm run check` is green.
-
-**#10 chore: folder structure and ADR-002** (`type:chore`, `area:setup`)
-- I'll learn: feature-based structure vs layer-based.
-- Tasks: [ ] `src/{app,components,features,lib,hooks,routes,i18n}`. [ ] One short ADR. [ ] Rule: a feature never imports another feature's internals.
-- Done when: the structure and rule are documented.
-
-**#11 chore: Tailwind CSS with our tokens** (`type:chore`, `area:ui`)
-- I'll learn: utility classes, how the theme holds our design tokens.
-- Tasks: [ ] Install Tailwind. [ ] Add the tokens from #4. [ ] Style the placeholder page with them.
-- Done when: the page uses the project colors.
-
-**#12 chore: shadcn/ui init with first components** (`type:chore`, `area:ui`)
-- I'll learn: components you own (copied into the repo) vs a UI library, and `cn()`.
-- Tasks: [ ] Init shadcn. [ ] Add Button, Input, Label. [ ] Small demo page, removed after.
-- Done when: a Button with our primary color renders.
-
-**#13 chore: environment config and CORS** (`type:chore`, `area:setup`)
-- I'll learn: `import.meta.env`, why `VITE_` variables are public, what CORS is.
-- Tasks: [ ] `.env.example` with `VITE_API_URL`. [ ] A typed `env.ts` that fails fast if it is missing. [ ] **Backend PR:** allow the Vite origin in `config/cors.php`.
-- Done when: a test `fetch` to `GET /api/v1/auth/me` from the browser reaches the API (401 is fine).
-
-**#14 chore: Vitest and Testing Library** (`type:chore`, `area:setup`)
-- I'll learn: how to test a component the way a user uses it.
-- Tasks: [ ] Install and configure (jsdom). [ ] One real test for a small component. [ ] `npm test` script.
-- Done when: the test runs and passes.
-
-**#15 ci: GitHub Actions and branch protection** (`type:chore`, `area:setup`)
-- Tasks: [ ] Workflow: install, lint, typecheck, test, build. [ ] Ruleset `Protect main` like the backend.
-- Done when: a PR cannot merge with a red check.
-
-**#16 docs: README skeleton** (`type:docs`)
-- Tasks: [ ] What it is, stack, how to run, scripts, folder structure, links to the ADRs and the backend repo.
-- Done when: a stranger can run the app from the README.
+### What FM1 left behind (conventions to follow in every issue)
+- **Folders (ADR-002):** `src/{app,routes,features,components,hooks,lib,i18n,test}`. A feature folder is created with its first issue and exposes an `index.ts`. Code outside a feature imports only `@/features/<feature>`; `components`, `hooks`, `lib`, `i18n` never import from `features`, `routes` or `app`. ESLint enforces it with `no-restricted-imports` (alias imports only: relative paths are caught in review).
+- **Lint / format:** flat ESLint config on `**/*.{ts,tsx}`; `eslint-config-prettier` last. `react-refresh/only-export-components` is off for `src/components/ui/**` (generated files export helpers such as `buttonVariants`). Prettier: no semicolons, single quotes, trailing commas, width 100, LF; `.prettierignore` skips `dist`, `docs`, `*.md`, `package-lock.json`. `.gitattributes` forces LF. A file saved with CRLF fails `format:check`: run `npm run format`.
+- **Tailwind v4 / tokens** (`src/app/index.css`, no `tailwind.config`): colors live in `:root` with the shadcn variable names (`background`, `foreground`, `card`, `popover`, `primary`, `secondary`, `muted`, `accent`, `destructive`, `border`, `input`, `ring`, `--radius` 0.5rem) and `@theme inline` maps them to utilities. `@theme` holds the extras: `sidebar`, `highlight` and the status pairs `success`, `danger`, `warning`, `neutral` (each with `-foreground`). **`accent` is the hover / selected tint (#E6EFEC) that shadcn expects; the brand orange is `highlight` (#F59E0B).** `secondary` (#E6EFEC) and `muted` (#EEF2F0) are additions to the original palette (documented in the style guide). Dark mode stays off: `@custom-variant dark` is kept on purpose so `dark:` never follows the OS. Fonts are self-hosted with `@fontsource` (IBM Plex Sans + Arabic, weights 400/500/700) and imported in `main.tsx`.
+- **shadcn/ui:** style `radix-nova`, `rtl: true`, lucide icons. `cn` comes from the `cn` package (`src/lib/utils.ts` re-exports it; the components import it from `cn` directly). Add components with `npx shadcn@latest add <name>` (answer No to overwrite), then `npm run format` and `npm run check`. Components use logical classes (`ms-`, `pe-`) so they flip in RTL.
+- **Environment:** `.env.example` is committed, real values go in `.env.local` (all other `.env*` are ignored). `VITE_*` values are public. `src/lib/env.ts` validates `VITE_API_URL` when imported (`parseEnv` is the testable part) and `main.tsx` imports it, so a wrong config fails at startup. API URL: Herd `http://ryada.test/api/v1`, Docker `http://localhost:8080/api/v1`. Vite dev origin: `http://localhost:5173`.
+- **Backend CORS:** `config/cors.php` allows only `CORS_ALLOWED_ORIGINS` (empty by default; local `.env` has `http://localhost:5173,http://127.0.0.1:5173`), applies to `api/*`, exposes `Retry-After` and `Content-Language`, no cookies. With one allowed origin the library sends that origin on every response (safe: the browser compares). **Open:** the backend `.env.example` still has `INVITATION_ACCEPT_URL=http://localhost:3000/accept-invitation`; point it at the Vite origin and the S03 route when #28 starts.
+- **Tests:** Vitest with jsdom, Testing Library (`react`, `user-event`, `jest-dom`), explicit imports (no globals), cleanup in `src/test/setup.ts`, `css: false` (jsdom does not compute CSS: assert class names, not colors), `test.env` sets `VITE_API_URL`. Tests live next to the code as `*.test.ts(x)` and find elements by role and name, like a user. Existing: `button.test.tsx`, `env.test.ts` (6 tests).
+- **CI:** `.github/workflows/ci.yml` on every PR and on pushes to `main`; three parallel jobs `Lint & Typecheck`, `Vitest`, `Build`; Node from `.nvmrc` (26). The ruleset requires those three names: renaming a job means updating the ruleset. The ruleset was created with `gh api repos/MahmoudNagah999/ryada-frontend/rulesets --input ruleset.json`.
 
 ---
 
@@ -235,14 +178,19 @@ Check each against the current API Resources before opening its issue. Keep chan
 
 ---
 
-## Current status (2026-12-14)
-- **FM0 done** (#1-#6): `docs/screens.md`, ADR-001, wireframes, style guide, mockups, sport-first prototype. Forgot password is in the MVP.
-- **#7 done:** Vite app converted to TypeScript ~6.0, demo removed.
-- **#8 done:** `strict`, `@/*` alias (`tsconfig.json` + `vite.config.ts`), `npm run typecheck`, `src/app/App.tsx`.
-- **Next: #9.**
-- ESLint still targets `.js` / `.jsx` only; fix it in the linting issue.
-- Commands are for **PowerShell**. Give copy-paste blocks and test them before sending.
-- Issue numbers after #16 are planned order only (shared with PRs). N1-N3 have no number yet.
+## Current status (2026-12-16)
+- **FM0 and FM1 are done** (#1 to #16): design, tooling, tokens, shadcn, env + CORS, tests, CI with branch protection, README. `npm run check` (lint, format, typecheck, 6 tests) is green and the three CI checks are required on `main`.
+- The app is still a placeholder page. **Next: detail the FM2 issues (API client and auth), then start #17.** Issues after #16 are the planned order only (GitHub numbers are shared with PRs; N1-N3 have no number yet).
+- Backend work still pending for the MVP: A1 to A5 and A8 (see the table above). Each one is a backend issue opened just before the frontend issue that needs it.
+
+## Technical notes (learned so far)
+- **Shells:** `>` and here-strings are not portable between PowerShell and Git Bash (PowerShell 5.1 writes UTF-16): create files from the editor. `cp`, `rm`, `git`, `npm`, `gh` work in both. A pager showing `(END)`: press `q` or use `git --no-pager`.
+- **Line endings:** `core.autocrlf=true` on this machine. The backend working tree can show ~55 files as modified with an empty `git diff` (only LF vs CRLF, often after Pint). Check `git diff --stat`, never `git add .` blindly there: add files by name. A backend issue to normalize line endings (`.gitattributes`) is still to be opened.
+- **Vitest is slow when Windows Defender scans `node_modules`** (24 to 50 s for 6 tests, against 1.4 s elsewhere): exclude the project folder.
+- **GitHub timeouts:** `Test-NetConnection api.github.com -Port 443`; before repeating `gh issue create` run `gh issue list` (the first call may have succeeded). Fallback: create the issue on the website and `git checkout -b <type>/<issue>-<slug>`.
+- **Vite config** imports `defineConfig` from `vitest/config` (the `test` key). `env.ts` throws on import, so any test that imports it needs `test.env`.
+- **Required checks and a new workflow:** a ruleset that requires a check that never ran blocks every PR. Merge the workflow first, then create or change the ruleset. A security or process rule is proven with a throwaway PR (done for the red check: PR #31, closed).
+- **Do not guess generated files:** the shadcn Nova preset changed `utils.ts` and the `cn` import compared to what older docs show. Read the file (or ask me to paste it) before writing tests or docs about it.
 
 ## First message to send in the new chat
-"Continue RYADA frontend: start #9. Here is the issue description: ..."
+"Continue RYADA frontend from the current status: FM1 is done. Detail the FM2 issues (API client and auth), then start #17."
