@@ -62,31 +62,31 @@ Build the club dashboard for RYADA as a **React web app** that consumes `/api/v1
 - **Bulk import of players moved to v2.0:** no import screen in v1.0.
 
 ## Backend changes needed (issues in the `RYADA` repo)
-| ID | Change | Needed by | MVP |
-|---|---|---|---|
-| A1 | `GET /auth/me` returns role and permissions | #21, #25 | yes |
-| A2 | `GET /players` returns sports and subscription status; filters by sport, group, status | #50, #51 | yes |
-| A3 | `POST/PUT /players` accept `sport_ids` and `training_group_ids` in one transaction | #52, #54, N3 | yes |
-| A4 | `GET /training-groups` filters by day and "my groups"; returns schedule, coach, player count | N2, #68 | yes |
-| A5 | Attendance sheet returns each player's subscription status | #70 | yes |
-| A6 | New subscription accepts an optional payment | #60 | no |
-| A7 | `GET /players/{player}/attendance` | #55 | no |
-| A8 | Forgot / reset password | N1 | yes |
-| A10 | Subscription lists filter by `sport_id` | #61 | no |
-| A9 | Invitation preview by token | #28 | no |
-| CORS | Only configured origins may read API responses; `Retry-After` exposed | #13 | done (backend issue #106, PR #107) |
+| ID | Change | Needed by | MVP | Backend issue |
+|---|---|---|---|---|
+| A1 | `GET /auth/me` (and login) returns role and permissions | permissions hook (#44), menu by permission (FM3) | yes | #108 |
+| A2 | `GET /players` returns sports and subscription status; filters by sport, group, status | players list and filters (FM5) | yes | not opened |
+| A3 | `POST/PUT /players` accept `sport_ids` and `training_group_ids` in one transaction | player form (FM5), group field in the player form (FM7) | yes | not opened |
+| A4 | `GET /training-groups` filters by day and "my groups"; returns schedule, coach, player count | attendance home, training groups (FM7) | yes | not opened |
+| A5 | Attendance sheet returns each player's subscription status | attendance sheet (FM7) | yes | not opened |
+| A6 | New subscription accepts an optional payment | subscribe a player (FM6) | no | not opened |
+| A7 | `GET /players/{player}/attendance` | player profile (FM5) | no | not opened |
+| A8 | Forgot / reset password | forgot / reset password (#45) | yes | #109 (an older #104 has the same title: close one of them) |
+| A9 | Invitation preview by token | accept invitation (#47) | no | #110 |
+| A10 | Subscription lists filter by `sport_id` | subscriptions list (FM6) | no | not opened |
+| CORS | Only configured origins may read API responses; `Retry-After` exposed | env config (#13) | yes | done (#106, PR #107) |
 
-Check each against the current API Resources before opening its issue. Keep changes additive (the mobile client uses the same API). `screens.md` also has these IDs.
+A1, A8 and A9 have issues (they were created with the FM2 issues). Open the others just before the frontend issue that needs them, after checking them against the current API Resources. Keep changes additive (the mobile client uses the same API). `screens.md` also has these IDs.
 
 ## Design artifacts so far
 - Canvas (wireframes): Players list, Login, Player form, Attendance, plus one colored Players list sample: https://claude.ai/artifact/7wbCd1XcaP8Ka5rNaFUnqy
-- Proposed palette (not final until I approve it in #4): primary `#0B5D4B`, sidebar `#0F2A24`, accent `#F59E0B`, page `#F5F7F6`, text `#12211C`, muted `#5B6B66`, border `#E1E8E5`.
+- Palette (approved in #4; token details in FM1 conventions): primary `#0B5D4B`, sidebar `#0F2A24`, highlight `#F59E0B` (called accent in the first draft; `accent` is now the hover tint), page `#F5F7F6`, text `#12211C`, muted `#5B6B66`, border `#E1E8E5`.
 
 ## GitHub setup
 - Labels: `type:feature` `type:chore` `type:test` `type:docs` `type:design` `area:setup` `area:api-client` `area:auth` `area:ui` `area:i18n` `priority:high`
 - Milestones: `FM0 Design` `FM1 Setup` `FM2 API Client & Auth` `FM3 App Shell & UI Kit` `FM4 Club & Staff` `FM5 Sports & Players` `FM6 Memberships & Payments` `FM7 Training & Attendance` `FM8 Dashboard & Notifications` `FM9 Quality & Release`
 - Branch ruleset `Protect main` (id 29682998) is active since #15: PR required (0 approvals), checks `Lint & Typecheck`, `Vitest` and `Build` required, branch up to date, no force push, no deletion, no bypass.
-- Issue numbers below are the planned order; GitHub assigns the real ones.
+- Issue numbers: FM0 and FM1 are #1 to #16 and FM2 is #33 to #47 (real GitHub numbers). The outlines of FM3 to FM9 below have no numbers on purpose: GitHub assigns them when each milestone is detailed (numbers are shared with pull requests, so the old planned numbers #17 to #82 do not match).
 
 ---
 
@@ -102,7 +102,7 @@ Check each against the current API Resources before opening its issue. Keep chan
 - [x] **#13** `VITE_API_URL` + fail-fast `env.ts`; backend CORS (RYADA issue #106, PR #107, merged).
 - [x] **#14** Vitest + Testing Library; `npm test` is part of `check`.
 - [x] **#15** GitHub Actions + ruleset `Protect main` (proven: a PR with a red check cannot be merged).
-- [x] **#16** README (PR opened with auto-merge: confirm it is merged before FM2).
+- [x] **#16** README (merged, PR #32).
 
 ### What FM1 left behind (conventions to follow in every issue)
 - **Folders (ADR-002):** `src/{app,routes,features,components,hooks,lib,i18n,test}`. A feature folder is created with its first issue and exposes an `index.ts`. Code outside a feature imports only `@/features/<feature>`; `components`, `hooks`, `lib`, `i18n` never import from `features`, `routes` or `app`. ESLint enforces it with `no-restricted-imports` (alias imports only: relative paths are caught in review).
@@ -116,72 +116,82 @@ Check each against the current API Resources before opening its issue. Keep chan
 
 ---
 
-## FM2 API Client & Auth (outline)
-- **#17 feat: API client** - fetch wrapper: base URL, JSON, `Authorization` and `Accept-Language` headers, and a typed `ApiError { code, message, errors? }`.
-- **#18 feat: auth types and token storage** - types for `me` and login, a small token storage helper.
-- **#19 feat: TanStack Query setup** - provider, defaults, devtools; first `useQuery`.
-- **#20 feat: routing** - React Router, public and private route groups, layouts.
-- **#21 feat: AuthContext** - current user state, login and logout functions, `me` on startup.
-- **#22 feat: Login page** - React Hook Form + Zod, handles 401 / 422 / 429 (Retry-After), loading state.
-- **#23 feat: ProtectedRoute and global 401 handling** - redirect to login, clear the token.
-- **#24 feat: logout and session restore** - refresh keeps the user signed in.
-- **#25 feat: permissions hook** - `can('players.manage')` (depends on the `me` answer, see the open question).
-- **#26 feat: subscription status screen** - `403 club.suspended` and `402 subscription.expired`.
-- **#27 feat: register-club page.**
-- **#28 feat: accept-invitation page** (S03; club preview needs A9).
-- **N1 feat: forgot / reset password** (MVP; S22, S23, needs A8).
+## FM2 API Client & Auth (issues #33 to #47, milestone `FM2 API Client & Auth`)
+Every issue has Goal, What I'll learn, Tasks and Done when in GitHub. All page texts are plain English constants until the i18n issue in FM3 (which adds Arabic).
+
+**Core (do in this order)**
+- [ ] **#33** feat(auth): token storage helper (`src/lib/auth/token.ts`).
+- [ ] **#34** feat(api-client): typed fetch wrapper with `ApiError` (`code`, `status`, `errors`, `retryAfter`; headers incl. `Accept-Language`).
+- [ ] **#35** feat(auth): `features/auth` types and API functions (first feature folder).
+- [ ] **#36** feat(query): TanStack Query provider and defaults.
+- [ ] **#37** feat(routing): React Router, public and private groups, layouts.
+- [ ] **#38** feat(auth): `AuthProvider` and `useAuth` (session restore, login, logout).
+- [ ] **#39** feat(auth): login page (S01; 401 / 422 / 429).
+- [ ] **#40** feat(auth): protected routes and global 401 handling.
+- [ ] **#41** feat(auth): logout and session lifecycle.
+
+**Screens and extras**
+- [ ] **#42** design: wireframes for S02, S03, S20, S22, S23 (before #43, #45, #46, #47).
+- [ ] **#43** feat(auth): account blocked screen (S20; `club.suspended` 403, `subscription.expired` 402).
+- [ ] **#44** feat(auth): permissions hook (**needs backend #108, A1**).
+- [ ] **#45** feat(auth): forgot and reset password (S22, S23; MVP; **needs backend #109, A8**).
+- [ ] **#46** feat(auth): register club page (S02).
+- [ ] **#47** feat(auth): accept staff invitation page (S03; optional backend #110, A9; backend `INVITATION_ACCEPT_URL` must point to the web route).
+
+Suggested order after #41: #42, #43, then the backend A1 and A8, then #44 and #45, then #46 and #47.
 
 ## FM3 App Shell & UI Kit (outline)
-- **#29 feat: i18n setup** (i18next, `en` and `ar` files).
-- **#30 feat: RTL and language switcher** - sets `dir` and `lang`, persists the choice, wires `Accept-Language`.
-- **#31 feat: layout** - Sidebar + Topbar, responsive, the sport-first sidebar.
-- **#32 feat: menu by permission** and landing page by role.
-- **#33 feat: FormField component** (label, input, error message).
-- **#34 feat: ErrorBanner and API error mapping.**
-- **#35 feat: toasts.**
-- **#36 feat: ConfirmDialog.**
-- **#37 feat: DataTable and Pagination.**
-- **#38 feat: StatusBadge, EmptyState, loading skeleton.**
-- **#39 feat: error boundary and 404 page.**
+- **feat: i18n setup** (i18next, `en` and `ar` files).
+- **feat: RTL and language switcher** - sets `dir` and `lang`, persists the choice, wires `Accept-Language`.
+- **feat: layout** - Sidebar + Topbar, responsive, the sport-first sidebar.
+- **feat: menu by permission** and landing page by role.
+- **feat: FormField component** (label, input, error message).
+- **feat: ErrorBanner and API error mapping.**
+- **feat: toasts.**
+- **feat: ConfirmDialog.**
+- **feat: DataTable and Pagination.**
+- **feat: StatusBadge, EmptyState, loading skeleton.**
+- **feat: error boundary and 404 page.**
 
 ## FM4 Club & Staff (outline)
-- **#40 design: wireframes** for club profile and staff.
-- **#41 feat: club profile view.** **#42 feat: edit profile form** (PUT replaces, null clears). **#43 feat: logo upload and remove** (jpg / png / webp, max 2 MB).
-- **#44 feat: staff list** (pagination). **#45 feat: invite staff form.** **#46 feat: pending invitations and revoke.** **#47 feat: change role and remove staff** (Owner only).
+- **design: wireframes** for club profile and staff.
+- **feat: club profile view.** **feat: edit profile form** (PUT replaces, null clears). **feat: logo upload and remove** (jpg / png / webp, max 2 MB).
+- **feat: staff list** (pagination). **feat: invite staff form.** **feat: pending invitations and revoke.** **feat: change role and remove staff** (Owner only).
 
 ## FM5 Sports & Players (outline)
-- **#48 design: wireframes** for player profile and club sports.
-- **#49 feat: club sports page** (attach / detach, handles `player.sport_has_enrollments`).
-- **#50 feat: players list** (S04: table + pagination, sports and subscription status, A2). **#51 feat: filters (sport, group, status), search, sorting** (kept in the URL).
-- **#52 feat: player create form** (S05: details + sports, one Save, A3). **#53 feat: national ID field** (derived birth date, age, gender as preview; typed by hand without an ID). **#54 feat: player edit.** **#55 feat: player profile** (S06, attendance history needs A7).
-- **#56 feat: manage player sports enrollment.** **#57 feat: plan limit handling** (`plan.players_limit_reached`).
+- **design: wireframes** for player profile and club sports.
+- **feat: club sports page** (attach / detach, handles `player.sport_has_enrollments`).
+- **feat: players list** (S04: table + pagination, sports and subscription status, A2). **feat: filters (sport, group, status), search, sorting** (kept in the URL).
+- **feat: player create form** (S05: details + sports, one Save, A3). **feat: national ID field** (derived birth date, age, gender as preview; typed by hand without an ID). **feat: player edit.** **feat: player profile** (S06, attendance history needs A7).
+- **feat: manage player sports enrollment.** **feat: plan limit handling** (`plan.players_limit_reached`).
 
 ## FM6 Memberships & Payments (outline)
-- **#58 design: wireframes** for plans, subscriptions, payments.
-- **#59 feat: membership plans list and form.** **#60 feat: subscribe a player** (S07: discount and optional payment in one step, A6). **#61 feat: subscriptions list** (status badges).
-- **#62 feat: renew and cancel.** **#63 feat: record a payment and show balance.** **#64 feat: void a payment** (reason required). **#65 feat: receipt view** (printable). **#66 feat: expiring and unpaid list.**
+- **design: wireframes** for plans, subscriptions, payments.
+- **feat: membership plans list and form.** **feat: subscribe a player** (S07: discount and optional payment in one step, A6). **feat: subscriptions list** (status badges).
+- **feat: renew and cancel.** **feat: record a payment and show balance.** **feat: void a payment** (reason required). **feat: receipt view** (printable). **feat: expiring and unpaid list.**
 
 ## FM7 Training & Attendance (outline)
-- **#67 design: wireframes** for training groups.
-- **N2 feat: attendance home** (S08: today's sessions first, A4).
-- **#68 feat: training groups list and form** (S10, S11). **#69 feat: group members** (S12).
-- **N3 feat: group field in the player form** (only with `training_groups.manage`, A3).
-- **#70 feat: attendance sheet** (S09, mobile first, subscription warning badge, A5). **#71 feat: attendance state with `useReducer`** (present / absent / excused, mark all present, sticky Save). **#72 feat: save and edit existing attendance** (upsert, no future dates, Coach only for own groups).
+- **design: wireframes** for training groups.
+- **feat: attendance home** (S08: today's sessions first, A4).
+- **feat: training groups list and form** (S10, S11). **feat: group members** (S12).
+- **feat: group field in the player form** (only with `training_groups.manage`, A3).
+- **feat: attendance sheet** (S09, mobile first, subscription warning badge, A5). **feat: attendance state with `useReducer`** (present / absent / excused, mark all present, sticky Save). **feat: save and edit existing attendance** (upsert, no future dates, Coach only for own groups).
 
 ## FM8 Dashboard & Notifications (outline)
-- **#73 design: dashboard wireframe** (not MVP; add its row to `screens.md` first). **#74 feat: dashboard cards** (needs a new backend endpoint).
-- **#75 feat: notifications bell and panel** (S21). **#76 feat: mark as read and mark all** (no separate page).
+- **design: dashboard wireframe** (not MVP; add its row to `screens.md` first). **feat: dashboard cards** (needs a new backend endpoint).
+- **feat: notifications bell and panel** (S21). **feat: mark as read and mark all** (no separate page).
 
 ## FM9 Quality & Release (outline)
-- **#77 test: critical flows** (login, create player, attendance). **#78 chore: code splitting and lazy routes.** **#79 chore: accessibility pass.**
-- **#80 chore: production build and deploy** (static hosting or nginx). **#81 docs: README with screenshots and design decisions.** **#82 docs: v1.0.0 release.**
+- **test: critical flows** (login, create player, attendance). **chore: code splitting and lazy routes.** **chore: accessibility pass.**
+- **chore: production build and deploy** (static hosting or nginx). **docs: README with screenshots and design decisions.** **docs: v1.0.0 release.**
 
 ---
 
-## Current status (2026-12-16)
+## Current status (2026-12-17)
 - **FM0 and FM1 are done** (#1 to #16): design, tooling, tokens, shadcn, env + CORS, tests, CI with branch protection, README. `npm run check` (lint, format, typecheck, 6 tests) is green and the three CI checks are required on `main`.
-- The app is still a placeholder page. **Next: detail the FM2 issues (API client and auth), then start #17.** Issues after #16 are the planned order only (GitHub numbers are shared with PRs; N1-N3 have no number yet).
-- Backend work still pending for the MVP: A1 to A5 and A8 (see the table above). Each one is a backend issue opened just before the frontend issue that needs it.
+- **FM2 is planned and its issues exist** (#33 to #47, see above). The app is still a placeholder page. **Next: start #33 (token storage helper).**
+- Backend issues opened for FM2: #108 (A1), #109 (A8), #110 (A9). An older backend issue #104 has the A8 title too: close the duplicate (keep the one with the detailed tasks, #109, because the frontend issues link to it).
+- Backend work still pending for the MVP after FM2: A2 to A5 (see the table). Each one is opened just before the frontend issue that needs it.
 
 ## Technical notes (learned so far)
 - **Shells:** `>` and here-strings are not portable between PowerShell and Git Bash (PowerShell 5.1 writes UTF-16): create files from the editor. `cp`, `rm`, `git`, `npm`, `gh` work in both. A pager showing `(END)`: press `q` or use `git --no-pager`.
@@ -191,6 +201,7 @@ Check each against the current API Resources before opening its issue. Keep chan
 - **Vite config** imports `defineConfig` from `vitest/config` (the `test` key). `env.ts` throws on import, so any test that imports it needs `test.env`.
 - **Required checks and a new workflow:** a ruleset that requires a check that never ran blocks every PR. Merge the workflow first, then create or change the ruleset. A security or process rule is proven with a throwaway PR (done for the red check: PR #31, closed).
 - **Do not guess generated files:** the shadcn Nova preset changed `utils.ts` and the `cn` import compared to what older docs show. Read the file (or ask me to paste it) before writing tests or docs about it.
+- **The FM2 issues were created by a one-off script** (`create-fm2-issues.ps1`, kept outside the repo). It skips titles that already exist, so it is safe to run again. Its output is the source of the real numbers above.
 
 ## First message to send in the new chat
-"Continue RYADA frontend from the current status: FM1 is done. Detail the FM2 issues (API client and auth), then start #17."
+"Continue RYADA frontend: start #33 (token storage helper). Here is the issue description: ..."
